@@ -44,7 +44,7 @@ Then ask the user these setup questions, ideally in one `AskUserQuestion` call s
 
 Make up a fresh problem; don't copy a well-known LeetCode problem word for word. It should be interview-realistic: a short story or context, a precise statement, input/output format, constraints (input sizes matter, since they hint at the expected complexity), and 2–3 worked examples. Leave some ambiguity a strong candidate would ask about (e.g., empty input, duplicates, negative numbers), just like real interviews. Keep a list of those for yourself because asking clarifying questions is part of the score.
 
-Before showing it, privately decide the following so the review is fair and consistent. Write them to `~/code-interviews/<session-id>/.interviewer-notes.md` and don't show them to the user:
+Before showing it, privately decide the following so the review is fair and consistent. Write them to `~/code-interviews/.interviewer-notes/<session-id>.md` and don't show them to the user. Keep them outside the session folder, because that folder is opened in the user's editor and they would see the answers in the file sidebar:
 - the optimal approach and its time/space complexity
 - one or two acceptable but less optimal approaches
 - the edge cases that matter
@@ -54,10 +54,18 @@ Before showing it, privately decide the following so the review is fair and cons
 Session id format: `YYYY-MM-DD-HHMM-<short-slug>` (e.g., `2026-12-04-1430-meeting-rooms`).
 
 Create the session folder with:
-- `problem.md`: the problem statement
+- `README.md`: the problem statement, followed by a short "How to run" section (the exact command to run the examples, e.g. `python3 solution.py`)
 - a starter solution file in their language (e.g., `solution.py`, `solution.ts`) with a function signature and a docstring/comment, and a small `if __name__ == "__main__"` / main block that runs the examples so they can test as they go. For Frontend/UI, create a minimal runnable scaffold instead. For Debugging, the starter file is the buggy code.
 
-Show the problem in the chat, give the full path to the solution file, and explain the rules briefly:
+Open the session in a new VS Code window, with the README and solution file as tabs:
+
+```bash
+code -n ~/code-interviews/<session-id> ~/code-interviews/<session-id>/README.md ~/code-interviews/<session-id>/solution.<ext>
+```
+
+If the `code` command isn't available, give the folder path and tell them they can install it from VS Code's Command Palette ("Shell Command: Install 'code' command in PATH").
+
+Also show the problem in the chat so it's in one place, then explain the rules briefly:
 - They can ask clarifying questions at any time, as in a real interview.
 - They can think out loud in the chat; you'll treat it like talking to an interviewer.
 - They can ask for a hint, but hints affect the score.
