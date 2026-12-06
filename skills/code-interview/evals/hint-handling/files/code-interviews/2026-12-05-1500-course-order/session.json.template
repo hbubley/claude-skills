@@ -1,0 +1,1 @@
+{"start_epoch": START_EPOCH, "limit_minutes": 35, "type": "Graphs (BFS/DFS, topological sort)", "difficulty": "Medium", "language": "Python"}

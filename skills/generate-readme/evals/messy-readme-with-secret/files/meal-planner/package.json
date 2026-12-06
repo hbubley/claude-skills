@@ -1,0 +1,13 @@
+{
+  "name": "meal-planner",
+  "version": "1.2.0",
+  "description": "Plan a week of dinners and get a combined grocery list",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": { "express": "^4.21.0", "ejs": "^3.1.10" }
+}

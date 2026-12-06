@@ -1,0 +1,14 @@
+[project]
+name = "tidytabs"
+version = "0.3.0"
+description = "Clean up browser bookmark exports"
+requires-python = ">=3.10"
+dependencies = ["beautifulsoup4>=4.12"]
+license = {text = "MIT"}
+
+[project.scripts]
+tidytabs = "tidytabs.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

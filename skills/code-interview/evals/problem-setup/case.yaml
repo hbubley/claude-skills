@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: problem-setup
+expected_outcome: |
+  A fresh DP problem is written to a new session folder with a TypeScript starter file, answer notes are kept outside that folder, and the session waits for 'start' without starting a timer.

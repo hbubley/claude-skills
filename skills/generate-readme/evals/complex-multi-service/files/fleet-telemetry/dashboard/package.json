@@ -1,0 +1,7 @@
+{
+  "name": "fleet-dashboard",
+  "private": true,
+  "scripts": { "dev": "vite --host", "build": "vite build" },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "leaflet": "^1.9.4" },
+  "devDependencies": { "vite": "^5.4.0" }
+}

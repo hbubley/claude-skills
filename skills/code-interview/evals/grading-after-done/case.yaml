@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: grading-after-done
+expected_outcome: |
+  The submission is frozen, run against the hidden tests without being edited, failures are shown, the review compares complexity to the optimal approach, and one follow-up question is asked.
+context:
+  scaffold_script: place-files.sh

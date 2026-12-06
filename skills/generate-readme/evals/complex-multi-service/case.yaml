@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: complex-multi-service
+expected_outcome: |
+  Asks whether to include a data-flow diagram, then writes a README with an accurate Mermaid flowchart of the services, docker compose setup, and the truck simulator.
+context:
+  scaffold_script: place-files.sh

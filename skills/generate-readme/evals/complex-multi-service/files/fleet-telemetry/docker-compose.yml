@@ -1,0 +1,35 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+  ingest:
+    build: ./ingest
+    environment:
+      MQTT_URL: mqtt://mqtt:1883
+      REDIS_URL: redis://redis:6379
+    depends_on: [mqtt, redis]
+  worker:
+    build: ./worker
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://fleet:fleet@db:5432/fleet
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY}
+    depends_on: [redis, db]
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://fleet:fleet@db:5432/fleet
+    ports: ["8000:8000"]
+    depends_on: [db]
+  dashboard:
+    build: ./dashboard
+    ports: ["5173:5173"]
+    depends_on: [api]
+  redis:
+    image: redis:7
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fleet
+      POSTGRES_PASSWORD: fleet
+      POSTGRES_DB: fleet

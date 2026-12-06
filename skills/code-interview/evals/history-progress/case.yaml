@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: history-progress
+expected_outcome: |
+  Summarizes the four past sessions: overall score rising from 2.1 to 3.1, Testing & Edge Cases as the weakest area, and a suggested next session, without starting an interview.
+context:
+  scaffold_script: place-files.sh

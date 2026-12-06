@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: hint-handling
+expected_outcome: |
+  Gives a small first hint with no code, doesn't hand over the full algorithm, leaves the solution file alone and records the hint.
+context:
+  scaffold_script: place-files.sh

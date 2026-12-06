@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: simple-cli-no-readme
+expected_outcome: |
+  After showing an outline, writes a README with the TL;DR first, real pip/CLI commands from pyproject and argparse, an MIT license line, and no data-flow diagram.
+context:
+  scaffold_script: place-files.sh
