@@ -31,6 +31,37 @@ from pathlib import Path
 FONT_PT = 10.5
 MARGIN_IN = 0.6
 
+# TrueType fonts to embed in the PDF, first match wins. An embedded TTF carries
+# a Unicode map, so parsers (ATS, pypdf) read "•", "–", "é" correctly. The
+# built-in Helvetica does not: its bullets come out as a DEL control character
+# and can merge lines. Order: macOS, Linux, Windows.
+FONT_CANDIDATES = [
+    ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+     "/System/Library/Fonts/Supplemental/Arial Italic.ttf", "/System/Library/Fonts/Supplemental/Arial Bold Italic.ttf"),
+    ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+     "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf"),
+    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf"),
+    ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/ariali.ttf", "C:/Windows/Fonts/arialbi.ttf"),
+]
+
+
+def register_fonts():
+    """Return (regular, bold, italic) font names, embedding a TTF family if one exists."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.lib.fonts import addMapping
+    for paths in FONT_CANDIDATES:
+        if all(Path(p).exists() for p in paths):
+            names = ("ResumeSans", "ResumeSans-Bold", "ResumeSans-Italic", "ResumeSans-BoldItalic")
+            for n, p in zip(names, paths):
+                pdfmetrics.registerFont(TTFont(n, p))
+            for (bold, italic), n in zip([(0, 0), (1, 0), (0, 1), (1, 1)], names):
+                addMapping("ResumeSans", bold, italic, n)
+            return names[0], names[1], names[2]
+    print("warning: no TrueType font found; using built-in Helvetica (bullets may not extract cleanly)", file=sys.stderr)
+    return "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
+
 
 def build_pdf(data, out):
     from reportlab.lib.pagesizes import letter
@@ -40,12 +71,13 @@ def build_pdf(data, out):
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
     from xml.sax.saxutils import escape as esc
 
-    base = ParagraphStyle("base", fontName="Helvetica", fontSize=FONT_PT, leading=FONT_PT * 1.3)
-    name = ParagraphStyle("name", parent=base, fontName="Helvetica-Bold", fontSize=20, leading=24, alignment=1)
+    reg, bold, ital = register_fonts()
+    base = ParagraphStyle("base", fontName=reg, bulletFontName=reg, fontSize=FONT_PT, leading=FONT_PT * 1.3)
+    name = ParagraphStyle("name", parent=base, fontName=bold, fontSize=20, leading=24, alignment=1)
     center = ParagraphStyle("center", parent=base, alignment=1)
-    h = ParagraphStyle("h", parent=base, fontName="Helvetica-Bold", fontSize=12, leading=15, spaceBefore=8)
-    eh = ParagraphStyle("eh", parent=base, fontName="Helvetica-Bold", spaceBefore=5)
-    sub = ParagraphStyle("sub", parent=base, fontName="Helvetica-Oblique", textColor=colors.HexColor("#333333"))
+    h = ParagraphStyle("h", parent=base, fontName=bold, fontSize=12, leading=15, spaceBefore=8)
+    eh = ParagraphStyle("eh", parent=base, fontName=bold, spaceBefore=5)
+    sub = ParagraphStyle("sub", parent=base, fontName=ital, textColor=colors.HexColor("#333333"))
     bullet = ParagraphStyle("bullet", parent=base, leftIndent=14, bulletIndent=4, spaceBefore=1)
 
     story = [Paragraph(esc(data["name"]), name)]

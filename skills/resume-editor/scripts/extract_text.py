@@ -10,13 +10,31 @@ import sys
 from pathlib import Path
 
 
+def tidy(text):
+    """Layout mode pads text with spaces to mimic positions; keep line breaks, drop the padding."""
+    import re
+    lines = [re.sub(r" {2,}", "   ", ln).strip() for ln in text.splitlines()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def pdf(path):
     from pypdf import PdfReader
     r = PdfReader(path)
     print(f"# {path} — {len(r.pages)} page(s)")
+    print("# Note: odd characters or merged lines here can be extraction quirks, not ATS problems in the file.")
     for i, p in enumerate(r.pages, 1):
         print(f"\n--- page {i} ---")
-        print(p.extract_text() or "(no extractable text: possibly a scanned image — an ATS will not read it)")
+        # Layout mode keeps visual lines apart (plain mode merges e.g. a large centered
+        # name with the line below it, which looks like a parsing bug but isn't).
+        try:
+            text = tidy(p.extract_text(extraction_mode="layout"))
+        except Exception:
+            text = p.extract_text()
+        print(text or "(no extractable text: possibly a scanned image — an ATS will not read it)")
+        bad = text.count("\x7f") + text.count("�")
+        if bad:
+            print(f"# NOTE: {bad} unreadable character(s) on this page, usually bullet symbols in a font "
+                  "without a Unicode map. Minor for most ATS; mention it, don't overstate it.")
 
 
 def docx_(path):

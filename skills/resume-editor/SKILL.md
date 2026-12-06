@@ -50,6 +50,7 @@ Send one message containing the full proposal. Don't create or modify any file y
    Before: <exact current text, or "—" for an addition>
    After:  <proposed text>
    Why: <one line>
+   Pairs with N: <what goes inconsistent without it>   (only when it applies)
 2. ...
 
 ### Gaps I didn't fill (tell me if any apply to you)
@@ -68,7 +69,9 @@ Guidance for the list:
 - Number edits continuously across sections so the user can reply in one line.
 - Quote "Before" text exactly so the user can find it. Keep each edit self-contained, so it can be accepted or rejected independently.
 - Combine trivial typo fixes into one edit (e.g. "Fix capitalization: Typescript→TypeScript (×2), Circleci→CircleCI") so the list stays reviewable.
+- **Flag edits that depend on each other.** The user picks edits one by one, so a partial approval must not leave the resume inconsistent or broken. Write new text so it stands on its own: use correct spellings and the resume's chosen formats in every "After", even when a separate edit fixes those elsewhere. Where two edits still interact, add a line under each: `Pairs with 11: without it, the summary says "NestJS" but the bullets still say "Nestjs".` Typical pairs: a spelling or date-format sweep with any rewritten line; reordering sections with adding or removing one; moving a bullet with rewriting it; a headline change with a summary that repeats the title.
 - A layout rebuild (needed for PDFs, see step 4, or for ATS-hostile Word layouts) counts as its own numbered edit, with a one-line description of the new layout, so the user can decline it.
+- **Judge ATS problems from the layout, not from extraction quirks.** Text extraction can merge lines or mangle a bullet symbol even in a clean, single-column file; extract_text.py notes when that happens. Real ATS problems are structural: multiple columns, tables, text boxes, contact details in the header, images of text, or no text layer. Only claim an ATS problem you can point to, and when unsure, call it a possible issue.
 - Order edits within each section from most to least impactful. If the list runs past ~25 edits, keep the strongest and mention that there are smaller nits you can do in a second pass.
 
 **File name default.** Check the job posting for naming instructions first ("save your resume as LastName_FirstName_Resume.pdf", "name the file with your full name and the job ID"). If there are any, follow them exactly and say so. Otherwise use `<First>-<Last>-Resume[-<Company>][-<Role>].<ext>`, e.g. `Jane-Doe-Resume-Stripe-Senior-Frontend-Engineer.pdf`. Recruiters see the file name, so avoid spaces, "(1)", "final", "v2" and dates. The extension matches the output format (step 4). The file goes in the same folder as the original. If that name already exists, say so in the proposal and suggest an alternative.
@@ -78,6 +81,8 @@ Then **stop and wait for the user's reply.** Don't apply anything in the same tu
 ### 4. Apply only the approved edits
 
 Parse the reply carefully. Apply exactly the approved edits, with any wording changes the user made. If the reply is ambiguous ("looks good mostly"), ask one short clarifying question instead of guessing. If an approved edit still has an unfilled `[placeholder]`, ask for the value, or use the edit without the metric and say so. Never let a placeholder reach the file.
+
+If the user approved one edit of a flagged pair but not the other, apply exactly what they approved (never slip in the declined edit), and say in the final message what is now inconsistent and which edit number would fix it. If approving one edit without the other would leave the file actually broken (e.g. a rewritten bullet that refers to a section they kept removed), ask before applying.
 
 How to produce the file depends on the input format, matching the input:
 
