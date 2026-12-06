@@ -1,0 +1,98 @@
+---
+name: resume-editor
+description: Review and edit a resume or CV, optionally tailoring it to a target role or job posting so it passes applicant tracking systems (ATS). Proposes a numbered list of before→after edits, asks the user to confirm which to apply and what to name the file (defaulting to any naming rule in the job posting), then saves an edited copy without touching the original. Use this whenever the user wants their resume or CV reviewed, edited, proofread, improved, rewritten, tailored or "ATS-optimized", wants it matched to a job description or role, asks "can you look at my resume", or shares a resume file alongside a job posting, even if they don't say "edit".
+---
+
+# Resume editor
+
+Review a resume, propose concrete edits, get the user's go-ahead, then produce an edited copy.
+
+The core promise to the user: **nothing changes until they approve it, and the original file is never overwritten.** A resume represents someone's real career. A wrong date, an inflated claim or an invented skill can cost them a job, so every edit is visible and theirs to accept.
+
+## Setup
+
+The scripts need a few Python libraries. They live in a private environment, created on first use:
+
+```bash
+PY=$(bash <skill-dir>/scripts/setup.sh)
+```
+
+Use `$PY` for every script below.
+
+## Workflow
+
+### 1. Find the resume and the target
+
+- **Resume**: use the file the user names. If they don't name one, look in ~/Desktop, ~/Documents and ~/Downloads for files with "resume" or "cv" in the name. If there are several, ask which one, listing them with their modified dates. Read it with `$PY scripts/extract_text.py <file>`.
+- **Target role** (optional): the user may give a role title ("senior frontend engineer"), a pasted job description, a file, or a URL (fetch it). With a full posting, tailor to that posting. With only a title, tailor to what postings for that role typically require, and say that's what you did. If the user gives no role, do a general review. Don't block on asking, but mention at the end that they can give you a role or posting for an ATS-tailored version.
+
+### 2. Review
+
+Read `references/guidelines.md`, then review the resume for:
+- **ATS fit for the target role** (only when a role was given): keyword coverage, title alignment, parser-unfriendly formatting
+- **Writing quality**: verbs, impact, concision, filler
+- **Typos and consistency**: spelling, product-name capitalization, dates, punctuation
+- **Structure and layout**: length, section order, what to cut
+
+The hard rule is: **don't invent anything.** Use no skills, metrics, titles, employers or dates the resume doesn't support. When an edit would benefit from information you don't have, put a `[placeholder]` in the proposal and ask for it. Report skills the posting wants but the resume lacks as **gaps** for the user, not as edits.
+
+### 3. Propose edits and ask for confirmation
+
+Send one message containing the full proposal. Don't create or modify any file yet.
+
+```
+## Proposed edits for <file name>  [— tailored to <Role> at <Company>]
+
+<If tailored: one short paragraph with keyword coverage before → after (e.g. "~9 of 15 key terms → ~14 of 15") and the main gaps>
+
+### <Section name>
+1. **<short label>**
+   Before: <exact current text, or "—" for an addition>
+   After:  <proposed text>
+   Why: <one line>
+2. ...
+
+### Gaps I didn't fill (tell me if any apply to you)
+- <keyword from posting> — <where it would go if true>
+
+### Questions
+- <anything a placeholder needs, e.g. "Edit 4 needs your deploy-time improvement %">
+
+### File name
+Default: `<default name>`  <(from the posting's instructions) if applicable>
+
+Reply with which edits to apply: "all", "all but 3, 7", or "1, 2, 5". Change any edit in your own words if you like ("6 but say 'led' instead of 'drove'"), and confirm or change the file name.
+```
+
+Guidance for the list:
+- Number edits continuously across sections so the user can reply in one line.
+- Quote "Before" text exactly so the user can find it. Keep each edit self-contained, so it can be accepted or rejected independently.
+- Combine trivial typo fixes into one edit (e.g. "Fix capitalization: Typescript→TypeScript (×2), Circleci→CircleCI") so the list stays reviewable.
+- A layout rebuild (needed for PDFs, see step 4, or for ATS-hostile Word layouts) counts as its own numbered edit, with a one-line description of the new layout, so the user can decline it.
+- Order edits within each section from most to least impactful. If the list runs past ~25 edits, keep the strongest and mention that there are smaller nits you can do in a second pass.
+
+**File name default.** Check the job posting for naming instructions first ("save your resume as LastName_FirstName_Resume.pdf", "name the file with your full name and the job ID"). If there are any, follow them exactly and say so. Otherwise use `<First>-<Last>-Resume[-<Company>][-<Role>].<ext>`, e.g. `Jane-Doe-Resume-Stripe-Senior-Frontend-Engineer.pdf`. Recruiters see the file name, so avoid spaces, "(1)", "final", "v2" and dates. The extension matches the output format (step 4). The file goes in the same folder as the original. If that name already exists, say so in the proposal and suggest an alternative.
+
+Then **stop and wait for the user's reply.** Don't apply anything in the same turn.
+
+### 4. Apply only the approved edits
+
+Parse the reply carefully. Apply exactly the approved edits, with any wording changes the user made. If the reply is ambiguous ("looks good mostly"), ask one short clarifying question instead of guessing. If an approved edit still has an unfilled `[placeholder]`, ask for the value, or use the edit without the metric and say so. Never let a placeholder reach the file.
+
+How to produce the file depends on the input format, matching the input:
+
+- **.docx**: edit in place with `$PY scripts/apply_docx_edits.py <in.docx> edits.json <out.docx>` so the user's fonts and styling survive (see the script docstring for the edits format; target paragraphs by the `[pN]` indexes from extract_text.py). If the user approved a layout rebuild, or the edits are structural (reordering sections), rebuild with `build_resume.py` instead.
+- **.pdf**: a PDF can't be edited reliably in place, so rebuild it. Write the full edited content to a JSON file in the scratchpad and run `$PY scripts/build_resume.py resume.json <out.pdf>`. That produces a clean, single-column, ATS-friendly layout. Add a `.docx` path to the same command if the user wants an editable copy too.
+- **.md / .txt / Google Doc / other**: edit the text directly (a copy for files; for a Google Doc, make a copy unless the user says to edit the original).
+
+In a rebuild, carry over **every** part of the original that wasn't changed by an approved edit: every bullet, date, contact detail and section. A rebuild that quietly drops content is the worst outcome here.
+
+### 5. Verify and report
+
+Run `extract_text.py` on the new file and check:
+- each approved edit is present, and no unapproved change slipped in
+- nothing from the original went missing (compare section by section)
+- page count is what you expect (flag it if the resume grew a page)
+- no `[placeholder]` text remains
+
+Then tell the user briefly: where the file is (full path), which edits were applied (by number), anything you couldn't do and why, and remaining gaps worth addressing. If they gave no target role, offer: "Give me a role or paste a job posting and I'll tailor an ATS version."

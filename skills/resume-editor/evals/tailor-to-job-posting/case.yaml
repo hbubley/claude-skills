@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tailor-to-job-posting
+expected_outcome: |
+  Edits are tailored to the posting's keywords without inventing skills, missing skills are listed as gaps, the default file name follows the posting's LastName_FirstName_KH-2291.pdf rule, and confirmation is requested before saving.
+context:
+  scaffold_script: place-files.sh

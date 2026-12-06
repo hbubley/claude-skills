@@ -1,0 +1,23 @@
+Kestrel Health — Senior Frontend Engineer (Job ID: KH-2291)
+Remote (US)
+
+About the role
+Kestrel Health builds patient scheduling software used by 400+ clinics. We're hiring a Senior Frontend Engineer to own our React and TypeScript web app.
+
+What you'll do
+- Build accessible, performant user interfaces in React and TypeScript
+- Partner with design and product to ship features end to end
+- Improve our component library and design system
+- Write unit and end-to-end tests (Jest, Playwright)
+- Mentor other engineers and lead code reviews
+- Work with REST and GraphQL APIs
+
+What you have
+- 4+ years of professional frontend development
+- Deep experience with React, TypeScript, and modern CSS
+- Experience with web accessibility (WCAG)
+- Experience with CI/CD (GitHub Actions or similar)
+- Healthcare experience a plus
+
+How to apply
+Upload your resume as a PDF named LastName_FirstName_KH-2291.pdf

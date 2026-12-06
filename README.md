@@ -7,6 +7,7 @@ My personal collection of [Claude Code](https://claude.com/claude-code) agent sk
 | Skill | What it does |
 |-------|--------------|
 | [code-interview](skills/code-interview/SKILL.md) | Timed mock coding interviews: pick a question type, solve against the clock, then get tested, asked follow-up questions, and scored on a hiring rubric. Progress is logged to `~/code-interviews/history.md`. |
+| [resume-editor](skills/resume-editor/SKILL.md) | Reviews a resume (PDF, Word or text) and proposes numbered before→after edits for writing, typos and structure. Give it a role or job posting to make it ATS-friendly for that job. Applies only the edits you approve, suggests a file name (using the posting's naming rule if it has one), and saves a new copy without touching the original. |
 
 ## Install
 
