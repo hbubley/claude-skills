@@ -12,6 +12,7 @@ JSON shape (every section key is optional; use whichever fit):
   "name": "Jane Doe",
   "headline": "Senior Software Engineer | Full-Stack",          (optional)
   "contact": ["Austin, TX", "(555) 555-5555", "jane@x.com", "linkedin.com/in/jane"],
+             (or a list of lists, one centered line each, to control where it wraps)
   "sections": [
     {"title": "Professional Summary", "paragraphs": ["..."]},
     {"title": "Skills", "items": [{"label": "Languages", "text": "Python, Go"}]},
@@ -54,6 +55,13 @@ FONT_CANDIDATES = [
 ]
 
 
+def contact_lines(data):
+    """Contact as centered lines: a flat list is one line; a list of lists is one line per inner list."""
+    c = data.get("contact") or []
+    groups = c if c and isinstance(c[0], list) else [c] if c else []
+    return [" | ".join(g) for g in groups]
+
+
 def register_fonts():
     """Return (regular, bold, italic) font names, embedding a TTF family if one exists."""
     from reportlab.pdfbase import pdfmetrics
@@ -92,8 +100,8 @@ def build_pdf(data, out):
     story = [Paragraph(esc(data["name"]), name)]
     if data.get("headline"):
         story.append(Paragraph(esc(data["headline"]), center))
-    if data.get("contact"):
-        story.append(Paragraph(esc(" | ".join(data["contact"])), center))
+    for line in contact_lines(data):
+        story.append(Paragraph(esc(line), center))
     for s in data.get("sections", []):
         story.append(Paragraph(esc(s["title"].upper()), h))
         story.append(HRFlowable(width="100%", thickness=0.6, color=colors.black, spaceBefore=1, spaceAfter=3))
@@ -156,8 +164,8 @@ def build_docx(data, out):
     para(data["name"], bold=True, size=20, align=C)
     if data.get("headline"):
         para(data["headline"], align=C)
-    if data.get("contact"):
-        para(" | ".join(data["contact"]), align=C)
+    for line in contact_lines(data):
+        para(line, align=C)
     for s in data.get("sections", []):
         hp = para(s["title"].upper(), bold=True, size=12, space_before=L["gap"])
         hp.paragraph_format.space_after = Pt(3)
