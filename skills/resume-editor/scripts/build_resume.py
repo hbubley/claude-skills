@@ -31,6 +31,14 @@ from pathlib import Path
 FONT_PT = 10.5
 MARGIN_IN = 0.6
 
+
+def layout(data):
+    """Optional "layout" key in the JSON, to fit a page: {"font_pt": 10, "margin_in": 0.5,
+    "line_height": 1.2, "section_gap": 6}. Stay at font_pt >= 10 and margin_in >= 0.5 for readability."""
+    lay = data.get("layout", {})
+    return {"font_pt": lay.get("font_pt", FONT_PT), "margin_in": lay.get("margin_in", MARGIN_IN),
+            "line_height": lay.get("line_height", 1.3), "gap": lay.get("section_gap", 8)}
+
 # TrueType fonts to embed in the PDF, first match wins. An embedded TTF carries
 # a Unicode map, so parsers (ATS, pypdf) read "•", "–", "é" correctly. The
 # built-in Helvetica does not: its bullets come out as a DEL control character
@@ -72,10 +80,11 @@ def build_pdf(data, out):
     from xml.sax.saxutils import escape as esc
 
     reg, bold, ital = register_fonts()
-    base = ParagraphStyle("base", fontName=reg, bulletFontName=reg, fontSize=FONT_PT, leading=FONT_PT * 1.3)
+    L = layout(data)
+    base = ParagraphStyle("base", fontName=reg, bulletFontName=reg, fontSize=L["font_pt"], leading=L["font_pt"] * L["line_height"])
     name = ParagraphStyle("name", parent=base, fontName=bold, fontSize=20, leading=24, alignment=1)
     center = ParagraphStyle("center", parent=base, alignment=1)
-    h = ParagraphStyle("h", parent=base, fontName=bold, fontSize=12, leading=15, spaceBefore=8)
+    h = ParagraphStyle("h", parent=base, fontName=bold, fontSize=12, leading=15, spaceBefore=L["gap"])
     eh = ParagraphStyle("eh", parent=base, fontName=bold, spaceBefore=5)
     sub = ParagraphStyle("sub", parent=base, fontName=ital, textColor=colors.HexColor("#333333"))
     bullet = ParagraphStyle("bullet", parent=base, leftIndent=14, bulletIndent=4, spaceBefore=1)
@@ -100,13 +109,14 @@ def build_pdf(data, out):
                 story.append(Paragraph(esc(b), bullet, bulletText="•"))
         for b in s.get("bullets", []):
             story.append(Paragraph(esc(b), bullet, bulletText="•"))
-    m = MARGIN_IN * inch
+    m = L["margin_in"] * inch
     doc = SimpleDocTemplate(str(out), pagesize=letter, leftMargin=m, rightMargin=m, topMargin=m, bottomMargin=m,
                             title=f"{data['name']} Resume", author=data["name"])
     doc.build(story)
 
 
 def build_docx(data, out):
+    L = layout(data)
     import docx
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
@@ -115,10 +125,10 @@ def build_docx(data, out):
 
     d = docx.Document()
     for sec in d.sections:
-        sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Inches(MARGIN_IN)
+        sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Inches(L["margin_in"])
     normal = d.styles["Normal"]
     normal.font.name = "Calibri"
-    normal.font.size = Pt(FONT_PT)
+    normal.font.size = Pt(L["font_pt"])
     normal.paragraph_format.space_after = Pt(0)
 
     def para(text="", bold=False, italic=False, size=None, align=None, space_before=0, style=None):
@@ -149,7 +159,7 @@ def build_docx(data, out):
     if data.get("contact"):
         para(" | ".join(data["contact"]), align=C)
     for s in data.get("sections", []):
-        hp = para(s["title"].upper(), bold=True, size=12, space_before=8)
+        hp = para(s["title"].upper(), bold=True, size=12, space_before=L["gap"])
         hp.paragraph_format.space_after = Pt(3)
         rule(hp)
         for t in s.get("paragraphs", []):
