@@ -1,6 +1,6 @@
 # claude-skills
 
-**TL;DR:** My Claude Code skills (mock coding interviews, resume editing, README writing), installed with one command and kept in sync through symlinks.
+**TL;DR:** My Claude Code skills (mock coding interviews, a master resume that tailors to each job, and README writing), installed with one command and kept in sync through symlinks.
 
 ## Overview
 
@@ -8,8 +8,8 @@
 
 - **[code-interview](skills/code-interview/SKILL.md)**: timed mock coding interviews. Pick a question type, difficulty and language, solve against a real countdown, then get your code tested, answer follow-up questions and receive a scored scorecard. Progress is logged to `~/code-interviews/history.md`.
   *Try:* "give me a medium graph problem in Python"
-- **[resume-editor](skills/resume-editor/SKILL.md)**: keeps a master resume with every fact about your career (no page limit), and tailors one-page, ATS-friendly resumes from it for each job posting. It also reviews any resume (PDF, Word or text) for writing, typos and structure. It proposes numbered before→after edits and applies only the ones you approve. It saves a new copy without touching the original, and offers to add anything new you mention to the master.
-  *Try:* "tailor my resume to this job posting" or "build my master resume"
+- **[resume-editor](skills/resume-editor/SKILL.md)**: keeps a master resume with everything you've done, then tailors one-page, ATS-friendly resumes from it for each job. It shows numbered before→after edits, applies only the ones you approve, and never overwrites the original. It also reviews any single resume (PDF, Word or text).
+  *Try:* "build my master resume", then "tailor my resume to this job posting"
 - **[generate-readme](skills/generate-readme/SKILL.md)**: writes or restructures a repo's README in one format: TL;DR, overview, screenshots, install, usage, configuration and tech stack, plus a Mermaid data-flow diagram for complex apps. It reads the code so commands are real, shows an outline before writing, and captures screenshots of the running app when it can.
   *Try:* "write a README for this repo"
 
@@ -51,6 +51,27 @@ Start a skill by name in Claude Code:
 
 Or just describe the task ("review my resume", "this README is a mess"), and Claude picks the matching skill.
 
+### Resume workflow
+
+1. **Build your master once:** "build my master resume from resume.pdf". Point it at notes or old resumes too. It asks about gaps (metrics, dates, team size) and saves `master.json` and `master.pdf`. There's no page limit.
+2. **Tailor per job:** "tailor my resume to <posting link>". It starts from the master, proposes edits, and fits the result to one page.
+3. **New facts go back to the master:** anything you mention while tailoring is offered as an addition to the master, so the next resume has it.
+
+To rebuild a resume yourself and check it fits on one page:
+
+```bash
+PY=$(bash skills/resume-editor/scripts/setup.sh)
+$PY skills/resume-editor/scripts/build_resume.py ~/Documents/resumes/master.json out.pdf --max-pages 1
+```
+
+```text
+fit: 2 page(s), target 1
+fit: about 4 line(s) past page 1
+fit: lines whose last wrapped line has only 1-2 words (shorten these first):
+  - [1 word(s)] Cut shipment lookup times from about 2 seconds to under 200 ms with PostgreSQL indexing and…
+wrote out.pdf
+```
+
 Where things are saved:
 
 | Skill | Output |
@@ -85,7 +106,7 @@ skills/
     SKILL.md       # frontmatter (name, description) + instructions
     references/    # longer docs the skill reads when needed
     scripts/       # helper scripts the skill runs
-    evals/         # test cases (resume-editor)
+    evals/         # test cases: a prompt, input files and grading criteria
 install.sh         # symlinks skills/ into ~/.claude/skills/
 ```
 
@@ -93,4 +114,5 @@ install.sh         # symlinks skills/ into ~/.claude/skills/
 
 1. Create `skills/<skill-name>/SKILL.md` (YAML frontmatter with `name` and `description`, then instructions).
 2. Put supporting docs in `skills/<skill-name>/references/` and scripts in `skills/<skill-name>/scripts/`.
-3. Run `./install.sh` and add the skill to the Overview list above.
+3. Add test cases in `skills/<skill-name>/evals/<case>/` (`prompt.md`, `case.yaml`, `files/`, `graders/`), following the existing ones.
+4. Run `./install.sh` and add the skill to the Overview list above.

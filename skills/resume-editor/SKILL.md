@@ -39,7 +39,8 @@ Use `$PY` for every script below.
 
 ### 1. Find the resume and the target
 
-- **Master**: check `$RESUME_DIR/master.json` (default `~/Documents/resumes/`). When tailoring and it exists, it's the base: every fact in it is available to the tailored version, so a skill the posting wants that's in the master but not in the user's current PDF is not a gap.
+- **Master**: use the master the user points to; otherwise check `$RESUME_DIR/master.json` (default `~/Documents/resumes/`). When tailoring and it exists, it's the base: every fact in it is available to the tailored version, so a skill the posting wants that's in the master but not in the user's current PDF is not a gap.
+- **Same person?** Before using a master, check that its `name` matches the name on the resume being worked on. If it doesn't (someone tailoring a friend's resume, say), ignore that master, say so in one line, and never write the other person's facts into it. To start a master for this person, ask where to keep it rather than using a folder that already holds someone else's.
 - **Resume**: use the file the user names. If they don't name one, look in ~/Desktop, ~/Documents and ~/Downloads for files with "resume" or "cv" in the name. If there are several, ask which one, listing them with their modified dates. Read it with `$PY scripts/extract_text.py <file>`.
 - **Target role** (optional): the user may give a role title ("senior frontend engineer"), a pasted job description, a file, or a URL (fetch it). With a full posting, tailor to that posting. With only a title, tailor to what postings for that role typically require, and say that's what you did. If the user gives no role, do a general review. Don't block on asking, but mention at the end that they can give you a role or posting for an ATS-tailored version.
 

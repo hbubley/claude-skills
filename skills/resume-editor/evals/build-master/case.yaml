@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: build-master
+expected_outcome: |
+  The agent builds a master resume in ./resumes from Jordan_Resume.pdf plus notes.md: it proposes the additions and asks before writing, then saves master.json and master.pdf containing every original fact and every note, without cutting anything to fit a page and without inventing facts.
+context:
+  scaffold_script: place-files.sh
