@@ -4,4 +4,4 @@ __pycache__/
 *.pyc
 node_modules/
 .env
-evals/results/
+**/evals/results/
