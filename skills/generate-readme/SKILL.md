@@ -7,6 +7,19 @@ description: Write or restructure a project's README.md in a consistent house fo
 
 Write a README that lets a stranger understand the project in five seconds and run it in five minutes, using the same structure for every repo so the user's projects read as one portfolio.
 
+## Plain language first
+
+This matters more than anything else in the format. Write in the simplest terms you can, so anyone can read it quickly.
+
+- Use everyday words. Say "use", not "leverage"; "lets you", not "enables users to"; "runs", not "orchestrates".
+- Keep sentences short: one idea each. If a sentence needs a comma or two to hold together, split it.
+- Cut filler. Every sentence should tell the reader something they need. Drop intros like "This project aims to...", "It's worth noting that...", "In order to...", and closing summaries that repeat what was already said.
+- Explain jargon or drop it. If a technical term is needed, add a few plain words on what it means the first time.
+- Prefer a short list or a code block over a paragraph.
+- When in doubt, make it shorter.
+
+Before finishing, reread the README as a newcomer would and simplify any line that takes effort to understand.
+
 ## The format
 
 Sections in this order. Leave a section out when it truly doesn't apply (no screenshots for a library with no UI, no configuration for a zero-config CLI), rather than padding it.
@@ -22,7 +35,7 @@ Sections in this order. Leave a section out when it truly doesn't apply (no scre
 9. **Data flow** *(only when warranted, and only after asking; see below)*: a Mermaid flowchart.
 10. **Optional sections when they apply**, short: Project structure (repos with many top-level folders, or where you add new modules, e.g. "apps live in `src/apps/`"), Known issues / Roadmap, Credits (outside APIs, assets, inspiration), and License (one line, only when a LICENSE file or `license` field exists; don't add one on your own).
 
-Style: short sentences, scannable headings, code blocks for anything the reader types. Use the project's real names for commands, files and settings. No badge walls, no emoji headings (unless the existing README uses them and the user likes them), no marketing filler ("blazing fast", "seamless", "powerful").
+Style: plain words and short sentences (see "Plain language first"), scannable headings, code blocks for anything the reader types. Use the project's real names for commands, files and settings. No badge walls, no emoji headings (unless the existing README uses them and the user likes them), no marketing filler ("blazing fast", "seamless", "powerful").
 
 ## Workflow
 
@@ -70,6 +83,7 @@ Reference images with relative paths and alt text: `![Dashboard showing live sco
 
 Write `README.md` at the repo root (a project folder inside a monorepo gets its own README in that folder). Then check:
 - the TL;DR is the first thing after the title
+- the wording is plain and easy to read, with no filler (see "Plain language first")
 - every command, script, file path and env var mentioned exists in the repo
 - relative links and image paths resolve
 - nothing from the old README that the user wanted kept went missing
