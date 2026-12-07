@@ -11,10 +11,10 @@ Write a README that lets a stranger understand the project in five seconds and r
 
 This matters more than anything else in the format. Write in the simplest terms you can, so anyone can read it quickly.
 
-- Pick the word that says it in the fewest words. A precise word like "leverage" or "orchestrates" is fine when it saves a sentence of explanation. The goal is less reading, not the simplest vocabulary.
+- Pick the word that says it in the fewest words. A precise term like "leverage", "orchestrates" or "idempotent" is fine when it saves a sentence of explanation. The goal is less reading, not the simplest vocabulary.
 - Keep sentences short: one idea each. If a sentence needs a comma or two to hold together, split it.
 - Cut filler. Every sentence should tell the reader something they need. Drop intros like "This project aims to...", "It's worth noting that...", "In order to...", and closing summaries that repeat what was already said.
-- No jargon. Don't use specialist terms a general reader wouldn't know (e.g. "idempotent", "hydration", "fan-out"). Say what it does in plain words instead. Names of real tools, commands and files are fine.
+- Don't over-explain. Skip definitions of terms the README's readers will already know.
 - Prefer a short list or a code block over a paragraph.
 - When in doubt, make it shorter.
 
