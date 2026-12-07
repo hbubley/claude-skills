@@ -43,6 +43,7 @@ Use `$PY` for every script below.
 - **Same person?** Before using a master, check that its `name` matches the name on the resume being worked on. If it doesn't (someone tailoring a friend's resume, say), ignore that master, say so in one line, and never write the other person's facts into it. To start a master for this person, ask where to keep it rather than using a folder that already holds someone else's.
 - **Resume**: use the file the user names. If they don't name one, look in ~/Desktop, ~/Documents and ~/Downloads for files with "resume" or "cv" in the name. If there are several, ask which one, listing them with their modified dates. Read it with `$PY scripts/extract_text.py <file>`.
 - **Target role** (optional): the user may give a role title ("senior frontend engineer"), a pasted job description, a file, or a URL (fetch it). With a full posting, tailor to that posting. With only a title, tailor to what postings for that role typically require, and say that's what you did. If the user gives no role, do a general review. Don't block on asking, but mention at the end that they can give you a role or posting for an ATS-tailored version.
+- **Which ATS** (when there's a posting link): the link usually names the applicant tracking system. `ashbyhq.com` → Ashby, `*.icims.com` → iCIMS, `greenhouse.io` (`boards.` or `job-boards.`) → Greenhouse, `jobs.lever.co` → Lever, `*.myworkdayjobs.com` → Workday, `*.taleo.net` → Oracle Taleo, `jobs.smartrecruiters.com` → SmartRecruiters, `apply.workable.com` → Workable, `*.bamboohr.com` → BambooHR, `jobs.jobvite.com` → Jobvite, `*.successfactors.com` → SAP SuccessFactors. A company careers page often embeds one of these, so check its apply link too. If you can't tell, say "unknown" rather than guessing. Name it in the proposal. Look up that vendor's current documentation (parsing, accepted file types, search or ranking features) only when it would change a decision, such as PDF vs. Word or how to format a section, and cite what you found. `references/guidelines.md` holds only the vendor-neutral basics.
 
 ### 2. Review
 
@@ -62,6 +63,7 @@ Send one message containing the full proposal. Don't create or modify any file y
 ## Proposed edits for <file name>  [— tailored to <Role> at <Company>]
 
 <If tailored: one short paragraph with keyword coverage before → after (e.g. "~9 of 15 key terms → ~14 of 15") and the main gaps>
+<If tailored: "ATS: <vendor> (from the posting link)" or "ATS: unknown", plus anything vendor-specific you checked, with its source>
 
 ### <Section name>
 1. **<short label>**

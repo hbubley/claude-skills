@@ -2,6 +2,10 @@
 
 Read this before drafting the edit list. It covers what to look for; SKILL.md covers the workflow.
 
+**Last reviewed: December 2026.** These are the slow-changing basics: parsers struggle with columns, tables and text boxes, and recruiters search by keyword. How specific systems parse files or rank candidates (including AI ranking) changes faster and differs by vendor, so it isn't stored here; SKILL.md step 1 checks it per posting. If this date is more than a year old, tell the user these rules may be stale, and offer to review them.
+
+Don't repeat popular ATS myths as fact, such as "75% of resumes are auto-rejected" or "ATS can't read PDFs". Many systems store and search applications without rejecting anyone automatically, and most modern ones parse a text-based PDF fine.
+
 ## Contents
 1. ATS tailoring for a target role
 2. Writing quality
