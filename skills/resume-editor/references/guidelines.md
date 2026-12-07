@@ -74,6 +74,7 @@ Check and fix:
 
 - **Length**: one page for under ~8–10 years of experience, two pages max otherwise. If it spills a few lines onto page two, propose specific cuts.
 - **Order**: Contact → (Headline) → Summary → Skills → Experience → Projects → Education/Certifications. Education goes before experience only for new grads.
+- **Show promotions as growth.** Several titles at one company go under one company heading as separate roles (the `roles` list in `build_resume.py`), each with its own dates and bullets, newest first. Recruiters spot the progression at a glance; two separate entries for the same company hide it. Ask for each role's start date rather than guessing.
 - **Experience is reverse-chronological.** Recent roles get the most bullets (4–6), older ones fewer (2–3).
 - **Remove**: "References available upon request", objective statements (replace with summary), photos, full street address, outdated or irrelevant early roles (fold into a single "Earlier experience" line if useful).
 - **Skills section** should be grouped (Languages / Frameworks / Cloud & Infrastructure / Tools) and contain only things the person would be comfortable being interviewed on.

@@ -24,7 +24,10 @@ JSON shape (every section key is optional; use whichever fit):
     {"title": "Experience", "entries": [
         {"heading": "Acme Corp | Senior Engineer",
          "subheading": "June 2022 – Present | Remote",
-         "bullets": ["Did a thing", "..."]}]},
+         "bullets": ["Did a thing", "..."]},
+        {"heading": "Beta Inc | Denver, CO",                      (promotions: one company, several roles)
+         "roles": [{"title": "Tech Lead", "dates": "May 2023 – May 2024", "bullets": ["..."]},
+                   {"title": "Senior Engineer", "dates": "Sep 2022 – May 2023", "bullets": ["..."]}]}]},
     {"title": "Education", "entries": [{"heading": "...", "subheading": "..."}]},
     {"title": "Certifications", "bullets": ["..."]}
   ]
@@ -84,6 +87,12 @@ def register_fonts():
     return "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
 
 
+def role_markup(r, esc):
+    """One line per role under a company: bold title, then italic dates."""
+    dates = f" | <i>{esc(r['dates'])}</i>" if r.get("dates") else ""
+    return f"<b>{esc(r['title'])}</b>{dates}"
+
+
 def build_pdf(data, out):
     from reportlab.lib.pagesizes import letter
     from reportlab.lib.styles import ParagraphStyle
@@ -101,6 +110,7 @@ def build_pdf(data, out):
     eh = ParagraphStyle("eh", parent=base, fontName=bold, spaceBefore=5)
     sub = ParagraphStyle("sub", parent=base, fontName=ital, textColor=colors.HexColor("#333333"))
     bullet = ParagraphStyle("bullet", parent=base, leftIndent=14, bulletIndent=4, spaceBefore=1)
+    role = ParagraphStyle("role", parent=base, spaceBefore=3)
 
     story = [Paragraph(esc(data["name"]), name)]
     if data.get("headline"):
@@ -120,6 +130,10 @@ def build_pdf(data, out):
                 story.append(Paragraph(esc(e["subheading"]), sub))
             for b in e.get("bullets", []):
                 story.append(Paragraph(esc(b), bullet, bulletText="•"))
+            for r in e.get("roles", []):
+                story.append(Paragraph(role_markup(r, esc), role))
+                for b in r.get("bullets", []):
+                    story.append(Paragraph(esc(b), bullet, bulletText="•"))
         for b in s.get("bullets", []):
             story.append(Paragraph(esc(b), bullet, bulletText="•"))
     m = L["margin_in"] * inch
@@ -187,6 +201,14 @@ def build_docx(data, out):
                 para(e["subheading"], italic=True)
             for b in e.get("bullets", []):
                 para(b, style="List Bullet")
+            for r in e.get("roles", []):
+                p = para(space_before=3)
+                p.add_run(r["title"]).bold = True
+                if r.get("dates"):
+                    p.add_run(" | ")
+                    p.add_run(r["dates"]).italic = True
+                for b in r.get("bullets", []):
+                    para(b, style="List Bullet")
         for b in s.get("bullets", []):
             para(b, style="List Bullet")
     d.core_properties.title = f"{data['name']} Resume"
@@ -213,6 +235,7 @@ def short_wraps(data):
         paras += [(f"{it['label']}: {it['text']}", Paragraph(f"<b>{esc(it['label'])}:</b> {esc(it['text'])}", base))
                   for it in s.get("items", [])]
         bullets = [b for e in s.get("entries", []) for b in e.get("bullets", [])] + s.get("bullets", [])
+        bullets += [b for e in s.get("entries", []) for r in e.get("roles", []) for b in r.get("bullets", [])]
         paras += [(b, Paragraph(esc(b), bullet, bulletText="•")) for b in bullets]
     found = []
     for text, p in paras:
