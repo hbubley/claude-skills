@@ -8,8 +8,8 @@
 
 - **[code-interview](skills/code-interview/SKILL.md)**: timed mock coding interviews. Pick a question type, difficulty and language, solve against a real countdown, then get your code tested, answer follow-up questions and receive a scored scorecard. Progress is logged to `~/code-interviews/history.md`.
   *Try:* "give me a medium graph problem in Python"
-- **[resume-editor](skills/resume-editor/SKILL.md)**: reviews a resume (PDF, Word or text) and proposes numbered before→after edits for writing, typos and structure. Give it a role or job posting to make it ATS-friendly for that job. It applies only the edits you approve, suggests a file name (using the posting's naming rule if it has one) and saves a new copy without touching the original.
-  *Try:* "tailor my resume to this job posting"
+- **[resume-editor](skills/resume-editor/SKILL.md)**: keeps a master resume with every fact about your career (no page limit), and tailors one-page, ATS-friendly resumes from it for each job posting. It also reviews any resume (PDF, Word or text) for writing, typos and structure. It proposes numbered before→after edits and applies only the ones you approve. It saves a new copy without touching the original, and offers to add anything new you mention to the master.
+  *Try:* "tailor my resume to this job posting" or "build my master resume"
 - **[generate-readme](skills/generate-readme/SKILL.md)**: writes or restructures a repo's README in one format: TL;DR, overview, screenshots, install, usage, configuration and tech stack, plus a Mermaid data-flow diagram for complex apps. It reads the code so commands are real, shows an outline before writing, and captures screenshots of the running app when it can.
   *Try:* "write a README for this repo"
 
@@ -56,7 +56,7 @@ Where things are saved:
 | Skill | Output |
 |---|---|
 | code-interview | Session files and history in `~/code-interviews/` |
-| resume-editor | A new resume file next to the original; Python libraries in `~/.cache/resume-editor-venv` |
+| resume-editor | Master resume (`master.json`, `master.pdf`) and tailored resumes in `~/Documents/resumes/`; edited copies of other resumes next to the original; Python libraries in `~/.cache/resume-editor-venv` |
 | generate-readme | `README.md` (and `docs/screenshots/`) in the repo you're working on |
 
 ## Configuration
@@ -65,6 +65,7 @@ Where things are saved:
 |---|---|---|
 | `CLAUDE_SKILLS_DIR` | `~/.claude/skills` | Where `install.sh` creates the symlinks |
 | `RESUME_EDITOR_VENV` | `~/.cache/resume-editor-venv` | Where resume-editor keeps its Python environment |
+| `RESUME_DIR` | `~/Documents/resumes` | Where resume-editor keeps the master resume and tailored resumes |
 
 ```bash
 CLAUDE_SKILLS_DIR=~/other/skills ./install.sh

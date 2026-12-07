@@ -1,6 +1,11 @@
 """Build an ATS-friendly resume (.pdf and/or .docx) from a JSON description.
 
-Usage: python build_resume.py resume.json out.pdf [out.docx ...]
+Usage: python build_resume.py resume.json out.pdf [out.docx ...] [--max-pages N]
+
+With --max-pages, the PDF build also prints a fit report: the page count, roughly
+how many lines spill past page N, and every line of text whose last wrapped line
+holds only one or two words. Shortening those is the cheapest way to win back
+space, before cutting content.
 
 The layout is deliberately plain: one column, no tables or text boxes, real
 text (not images), standard fonts and section headings, contact details in
@@ -189,12 +194,67 @@ def build_docx(data, out):
     d.save(str(out))
 
 
+def short_wraps(data):
+    """Texts whose last wrapped line has at most two words, as (words_on_last_line, text)."""
+    # Wrap with the same Paragraph styles build_pdf uses, so the result matches the PDF.
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.platypus import Paragraph
+    from xml.sax.saxutils import escape as esc
+    reg, _, _ = register_fonts()
+    L = layout(data)
+    full = letter[0] - 2 * L["margin_in"] * inch
+    base = ParagraphStyle("base", fontName=reg, bulletFontName=reg, fontSize=L["font_pt"], leading=L["font_pt"] * L["line_height"])
+    bullet = ParagraphStyle("bullet", parent=base, leftIndent=14, bulletIndent=4)
+    paras = []  # (plain text, Paragraph)
+    for s in data.get("sections", []):
+        paras += [(p, Paragraph(esc(p), base)) for p in s.get("paragraphs", [])]
+        paras += [(f"{it['label']}: {it['text']}", Paragraph(f"<b>{esc(it['label'])}:</b> {esc(it['text'])}", base))
+                  for it in s.get("items", [])]
+        bullets = [b for e in s.get("entries", []) for b in e.get("bullets", [])] + s.get("bullets", [])
+        paras += [(b, Paragraph(esc(b), bullet, bulletText="•")) for b in bullets]
+    found = []
+    for text, p in paras:
+        p.wrap(full, 10_000)
+        lines = p.blPara.lines
+        if len(lines) < 2:
+            continue
+        last = lines[-1]
+        words = last[1] if isinstance(last, tuple) else [w for f in last.words for w in getattr(f, "text", "").split()]
+        if len(words) <= 2:
+            found.append((len(words), text))
+    return found
+
+
+def fit_report(data, pdf, max_pages):
+    from pypdf import PdfReader
+    pages = PdfReader(str(pdf)).pages
+    print(f"fit: {len(pages)} page(s), target {max_pages}")
+    if len(pages) > max_pages:
+        spill = sum(len([l for l in p.extract_text().splitlines() if l.strip()]) for p in pages[max_pages:])
+        print(f"fit: about {spill} line(s) past page {max_pages}")
+    wraps = short_wraps(data)
+    if wraps:
+        print("fit: lines whose last wrapped line has only 1-2 words (shorten these first):")
+        for n, text in wraps:
+            print(f"  - [{n} word(s)] {text[:90]}{'…' if len(text) > 90 else ''}")
+
+
 def main():
-    data = json.loads(Path(sys.argv[1]).read_text())
-    for out in map(Path, sys.argv[2:]):
+    args = sys.argv[1:]
+    max_pages = None
+    if "--max-pages" in args:
+        i = args.index("--max-pages")
+        max_pages = int(args[i + 1])
+        del args[i:i + 2]
+    data = json.loads(Path(args[0]).read_text())
+    for out in map(Path, args[1:]):
         out = out.expanduser()
         if out.suffix.lower() == ".pdf":
             build_pdf(data, out)
+            if max_pages:
+                fit_report(data, out, max_pages)
         elif out.suffix.lower() == ".docx":
             build_docx(data, out)
         else:

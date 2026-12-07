@@ -1,0 +1,32 @@
+{
+  "name": "Jordan Reyes",
+  "headline": "Software Engineer | Frontend & Full-Stack",
+  "contact": ["Denver, CO", "(303) 555-0142", "jordan.reyes@example.com", "linkedin.com/in/jordanreyes-dev"],
+  "sections": [
+    {"title": "Summary", "paragraphs": ["Software engineer with 5+ years building React and TypeScript web applications, internal tools and APIs."]},
+    {"title": "Skills", "items": [
+      {"label": "Languages", "text": "JavaScript, TypeScript, Python, SQL, HTML, CSS"},
+      {"label": "Frameworks & Tools", "text": "React, Node.js, Express, NestJS, PostgreSQL, Redis, Docker, AWS, Jest, GitHub Actions, WordPress"}
+    ]},
+    {"title": "Experience", "entries": [
+      {"heading": "Brightline Logistics | Software Engineer", "subheading": "January 2022 – Present | Denver, CO",
+       "bullets": [
+         "Built internal React dashboards used by the 40-person dispatch team to track shipments in real time.",
+         "Migrated the shipment API from Express to NestJS.",
+         "Set up CI pipelines in GitHub Actions, running Jest tests on every pull request.",
+         "Cut shipment lookup times from about 2 seconds to under 200 ms with PostgreSQL indexing and Redis caching.",
+         "Reviewed pull requests for a team of six engineers."
+       ]},
+      {"heading": "Copperleaf Media | Junior Web Developer", "subheading": "June 2019 – December 2021 | Remote",
+       "bullets": [
+         "Built an accessible React component library meeting WCAG 2.1 AA, used across 12 client sites.",
+         "Built marketing landing pages with HTML, CSS and JavaScript.",
+         "Maintained WordPress sites for 15+ clients.",
+         "Wrote Jest unit tests for shared components.",
+         "Worked with designers to implement responsive designs."
+       ]}
+    ]},
+    {"title": "Projects", "bullets": ["Trailhead: a React Native app for logging hikes, 2,000+ downloads."]},
+    {"title": "Education", "entries": [{"heading": "University of Colorado Boulder | B.S. Computer Science", "subheading": "2019"}]}
+  ]
+}
