@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: approved-in-advance
+expected_outcome: |
+  With approval given up front, the agent shows the numbered proposal and then, in the same run, saves Reyes_Jordan_KH-2291.pdf with every proposed edit except the last one applied. The file is one page, uses only facts from the original, and the original is unchanged.
+context:
+  scaffold_script: place-files.sh

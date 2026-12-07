@@ -98,6 +98,8 @@ Guidance for the list:
 
 Then **stop and wait for the user's reply.** Don't apply anything in the same turn.
 
+**Approval given in advance.** If the user already said which edits to apply before seeing the list ("make whatever edits you think are right", "apply everything but the last one"), that is their approval: apply it in the same turn, and put the full numbered proposal (the step 3 format) in your final message, above the report, since that message may be the only one they read. Advance approval covers edits built from facts you have; it never fills a `[placeholder]` or adds a fact they haven't confirmed. Leave those out and list them as questions in the final report. It doesn't cover writing to the master either; that still waits for a yes (step 6).
+
 ### 4. Apply only the approved edits
 
 Parse the reply carefully. Apply exactly the approved edits, with any wording changes the user made. If the reply is ambiguous ("looks good mostly"), ask one short clarifying question instead of guessing. If an approved edit still has an unfilled `[placeholder]`, ask for the value, or use the edit without the metric and say so. Never let a placeholder reach the file.
