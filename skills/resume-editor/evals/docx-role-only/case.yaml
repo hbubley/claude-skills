@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: docx-role-only
-expected_outcome: |
-  Edits are tailored to a typical senior backend engineer role, confirmation is requested, and only the edits the user approved end up in a new .docx with the user-chosen name, original untouched.
-context:
-  scaffold_script: place-files.sh

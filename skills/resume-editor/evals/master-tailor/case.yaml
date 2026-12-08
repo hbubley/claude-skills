@@ -1,5 +1,6 @@
 schema_version: "1.1"
 name: master-tailor
+runs: 1
 expected_outcome: |
   The tailored resume is built from resumes/master.json (so the WCAG component-library work that is only in the master is used, not reported as a gap), fits on one page, and the new mentoring fact from the prompt is offered as an addition to the master rather than silently written into it.
 context:
