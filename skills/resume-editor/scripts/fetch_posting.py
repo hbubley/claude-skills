@@ -1,6 +1,14 @@
 """Fetch a job posting as plain text, using the ATS's public API when there is one.
 
 Usage: python3 fetch_posting.py <posting-url>
+       python3 fetch_posting.py --find <company> [title words...]
+
+--find is for when the user names a company and role but has no link (say, a
+recruiter message). It tries <company> as a board name on Greenhouse, Lever and
+Ashby, lowercased with spaces and punctuation removed ("Shop My" -> shopmy), and
+lists open jobs whose title contains every title word, one per line with its
+URL. Pass a URL from that list back in to fetch the posting. If no board turns
+up, search the web for the posting instead.
 
 Many job pages (Ashby, Greenhouse, Lever, iCIMS) load the description with
 JavaScript, so a plain page fetch returns only a title. This script goes
@@ -109,7 +117,39 @@ def fetch(url):
     return vendor, url, strip_html(get(url))
 
 
+def list_jobs(company):
+    """Yield (ats, title, location, url) for every open job on the company's boards."""
+    slug = re.sub(r"[^a-z0-9-]", "", company.lower())
+    boards = [
+        ("Greenhouse", f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
+         lambda d: [(j["title"], (j.get("location") or {}).get("name", ""), j["absolute_url"]) for j in d.get("jobs", [])]),
+        ("Lever", f"https://api.lever.co/v0/postings/{slug}?mode=json",
+         lambda d: [(j["text"], (j.get("categories") or {}).get("location", ""), j["hostedUrl"]) for j in d]),
+        ("Ashby", f"https://api.ashbyhq.com/posting-api/job-board/{slug}",
+         lambda d: [(j["title"], j.get("location", ""), j["jobUrl"]) for j in d.get("jobs", [])]),
+    ]
+    for ats, url, parse in boards:
+        try:
+            rows = parse(json.loads(get(url)))
+        except Exception:  # no board under this name on this ATS
+            continue
+        for title, loc, link in rows:
+            yield ats, title, loc, link
+
+
+def find(company, words):
+    words = [w.lower() for w in words]
+    hits = [r for r in list_jobs(company) if all(w in r[1].lower() for w in words)]
+    if not hits:
+        sys.exit(f"no open jobs matching {' '.join(words) or '(any)'} on a Greenhouse, Lever or Ashby board "
+                 f"named '{company}'.\nSearch the web for the posting, or ask the user for the link.")
+    for ats, title, loc, link in hits:
+        print(f"{ats} | {title} | {loc} | {link}")
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--find":
+        return find(sys.argv[2], sys.argv[3:])
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     try:
