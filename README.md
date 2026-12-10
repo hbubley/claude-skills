@@ -1,6 +1,6 @@
 # claude-skills
 
-**TL;DR:** My Claude Code skills (mock coding interviews, a master resume that tailors to each job, and README writing), installed with one command and kept in sync through symlinks.
+**TL;DR:** My Claude Code skills (mock coding interviews, a master resume that tailors to each job, README writing, and seeding local databases to test a PR), installed with one command and kept in sync through symlinks.
 
 ## Overview
 
@@ -12,6 +12,8 @@
   *Try:* "build my master resume", then "tailor my resume to this job posting"
 - **[generate-readme](skills/generate-readme/SKILL.md)**: writes or restructures a repo's README in one format: TL;DR, overview, screenshots, install, usage, configuration and tech stack, plus a Mermaid data-flow diagram for complex apps. It reads the code so commands are real, shows an outline before writing, and captures screenshots of the running app when it can.
   *Try:* "write a README for this repo"
+- **[seed-pr-data](skills/seed-pr-data/SKILL.md)**: puts the right test data in your local databases for a PR, branch, uncommitted changes or a pasted SQL query. It maps the diff to every code path, learns the rules the schema and code enforce, writes idempotent seed and cleanup files, dry-runs them in a rolled-back transaction, and applies them only after you approve. It never runs your code or query, never reads credentials, and refuses remote databases. Detailed support is for PostgreSQL.
+  *Try:* "seed my local db for PR 482", then "reset my test data"
 
 ## Screenshots
 
@@ -22,6 +24,7 @@ $ ./install.sh
 link  code-interview -> ~/.claude/skills/code-interview
 link  generate-readme -> ~/.claude/skills/generate-readme
 link  resume-editor -> ~/.claude/skills/resume-editor
+link  seed-pr-data -> ~/.claude/skills/seed-pr-data
 ```
 
 ## Install
@@ -30,6 +33,7 @@ Requirements:
 - [Claude Code](https://claude.com/claude-code)
 - Python 3 (for resume-editor, which sets up its own libraries on first use)
 - Optional: the VS Code `code` command, which code-interview uses to open each session
+- For seed-pr-data: a local database and its client (`psql` for Postgres) or Docker; `gh` helps read PRs but git works as a fallback
 
 ```bash
 git clone https://github.com/hbubley/claude-skills.git
@@ -47,6 +51,7 @@ Start a skill by name in Claude Code:
 /code-interview
 /resume-editor
 /generate-readme
+/seed-pr-data [PR-number | branch | ticket | SQL query]
 ```
 
 Or just describe the task ("review my resume", "this README is a mess"), and Claude picks the matching skill.
@@ -79,6 +84,7 @@ Where things are saved:
 | code-interview | Session files and history in `~/code-interviews/` |
 | resume-editor | Master resume (`master.json`, `master.pdf`) and tailored resumes in `~/Documents/resumes/`; edited copies of other resumes next to the original; Python libraries in `~/.cache/resume-editor-venv` |
 | generate-readme | `README.md` (and `docs/screenshots/`) in the repo you're working on |
+| seed-pr-data | Seed and cleanup `.sql` files in a temp directory outside the repo (paths are shown before anything is applied); approved rows in your local database |
 
 ## Configuration
 

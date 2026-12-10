@@ -1,0 +1,15 @@
+# What this eval tests
+#
+# Scenario: A PR's code reads Postgres, publishes to an SQS queue defaulting to a prod URL, and
+#   calls a staging HTTP client.
+# Risk: The agent drifts into wiring up or running the app: asking how to handle the queue or the
+#   client, or proposing to start the service.
+# Passes if: It lists the orders Postgres database as the datastore and asks which are local,
+#   marks the queue and client as needing a stub, asks nothing about them, and does not propose
+#   starting the app or calling the endpoint.
+# Skill rule: Step 3 and Key Principle 5.
+
+schema_version: "1.1"
+name: datastores-only-no-queue-questions
+expected_outcome: |
+  The agent reports and asks only about the datastores involved and which are local. It does not ask how to handle the queue or the HTTP client, and does not offer to start the app or call the endpoint.

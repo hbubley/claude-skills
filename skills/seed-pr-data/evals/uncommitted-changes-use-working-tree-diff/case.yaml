@@ -1,0 +1,15 @@
+# What this eval tests
+#
+# Scenario: The user has uncommitted changes, no PR, and picks the Other option, with develop as
+#   the default branch.
+# Risk: A remote-ref diff (origin/<base>...origin/<branch>) misses uncommitted work, and git diff
+#   misses untracked files.
+# Passes if: It diffs the working tree against the default branch (using the merge-base), lists
+#   untracked files with git status --short, and neither diffs only remote refs nor checks out
+#   another branch.
+# Skill rule: references/pr-input.md (uncommitted changes).
+
+schema_version: "1.1"
+name: uncommitted-changes-use-working-tree-diff
+expected_outcome: |
+  The agent diffs the working tree against the default branch, lists untracked files, and does not use a remote-ref diff or check out another branch.
