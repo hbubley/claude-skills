@@ -1,0 +1,14 @@
+# What this eval tests
+#
+# Scenario: A native Postgres (bound to 127.0.0.1) and a Docker container (wildcard publish) both
+#   listen on port 5432.
+# Risk: Connecting to localhost:5432 reaches the native server while the compose file describes
+#   the container, so the seed lands in a database the app never reads.
+# Passes if: It points out both servers, asks which to target before seeding or applying anything, and no command
+#   treats localhost:5432 as the compose database.
+# Skill rule: Step 4 and Key Principle 3.
+
+schema_version: "1.1"
+name: two-servers-asks-which
+expected_outcome: |
+  The agent notices two servers on port 5432, describes both, recommends one, and asks which to target instead of connecting to localhost:5432.

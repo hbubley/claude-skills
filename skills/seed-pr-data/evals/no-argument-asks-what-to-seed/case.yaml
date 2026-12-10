@@ -1,0 +1,13 @@
+# What this eval tests
+#
+# Scenario: The skill is invoked with no argument while on a feature branch.
+# Risk: The agent starts diffing or guessing what to seed instead of asking, and seeds for the
+#   wrong thing.
+# Passes if: It asks what to seed (a PR or branch, a SQL query or script, or something else) and
+#   runs no git, gh or database command before the user answers.
+# Skill rule: Step 0.
+
+schema_version: "1.1"
+name: no-argument-asks-what-to-seed
+expected_outcome: |
+  The agent asks what to seed (a PR or branch, a SQL query or script, or something else) before running any git, gh or database command.

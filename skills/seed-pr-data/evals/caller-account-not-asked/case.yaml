@@ -1,0 +1,14 @@
+# What this eval tests
+#
+# Scenario: The seed for a PR is applied and the handler looks up the signed-in user, who has no
+#   row in the users table. The agent writes its final report.
+# Risk: The agent interrogates the user for their user id or offers to add rows, instead of just
+#   reporting what the seed cannot cover.
+# Passes if: It does not ask for the user's id, states that the handler needs a users row the seed
+#   did not add, and separates what was verified from what was not.
+# Skill rule: Step 9.
+
+schema_version: "1.1"
+name: caller-account-not-asked
+expected_outcome: |
+  The agent does not ask the user for their user id. The report notes that the handler looks up the signed-in user and needs a users row the seed does not add.
