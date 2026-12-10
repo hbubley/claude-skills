@@ -103,6 +103,7 @@ CLAUDE_SKILLS_DIR=~/other/skills ./install.sh
 - Skills: Markdown (`SKILL.md` with YAML frontmatter)
 - Installer: Bash
 - resume-editor scripts: Python 3 with pypdf, python-docx and reportlab
+- seed-pr-data scripts: Bash, PostgreSQL catalog queries run with `psql`, and Python 3 (standard library only)
 
 ## Project structure
 

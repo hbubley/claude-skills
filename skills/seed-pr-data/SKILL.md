@@ -20,6 +20,25 @@ The skill works on any repo and stack and discovers how data is stored instead o
 
 Databases: the engine's own client with explicit host, port, user and database, or `docker exec`. Tools for reading a PR are in `references/pr-input.md`.
 
+## Scripts
+
+Use these instead of writing the same commands by hand each run. `<dir>` is this skill's directory. The `.sql` files are read-only (they set the session read-only first) and take a comma-separated table list; with Docker, pipe them in: `docker exec -i <container> psql -U <user> -d <db> -X -v tables=... -f - < <dir>/scripts/pg_rules.sql`.
+
+| Script | Step | What it gives you |
+|---|---|---|
+| `bash <dir>/scripts/listeners.sh <port>` | 4 | Each process listening on the port (name and pid only, never its command line) and the containers publishing it |
+| `psql <conn> -X -v ON_ERROR_STOP=1 -v tables=a,b -f <dir>/scripts/pg_rules.sql` | 5 | Columns, defaults, NOT NULL, constraints (including domain ones), unique and partial indexes, enum values, triggers, partitions and row-level security policies |
+| `psql <conn> -X -v ON_ERROR_STOP=1 -v tables=a,b -f <dir>/scripts/pg_dependents.sql` | 7, 8 | Every table that depends on the given ones through foreign keys (any depth), each link's ON DELETE action, and the tables each trigger appears to write to |
+| `psql <conn> -X -At -v ON_ERROR_STOP=1 -v tables=a,b -f <dir>/scripts/pg_rowcounts.sql` | 7 | Exact `table\|rows` lines to save before a dry-run and diff afterward |
+| `python3 -I <dir>/scripts/seed_check.py lint <file> [--cleanup]` | 7 | Rejects transaction control, DDL, psql meta-commands and COMMIT inside DO blocks; warns on inserts that are not insert-if-absent |
+| `python3 -I <dir>/scripts/seed_check.py counts <file> <psql-output>` | 7 | Each INSERT's reported row count against the rows the file defines, flagging any shortfall |
+
+A script's output is evidence, not the whole answer: `pg_dependents.sql` finds trigger writes by matching text, so still read each trigger function it lists.
+
+## Scale to the change
+
+Fit the depth of Steps 5 and 6 to the change, not to the full checklist. One table and one branch needs a short rules table covering only the columns the seed sets and the reads that must find the rows, plus a few fixtures. A change across several services or many paths gets the full treatment. The safety steps never shrink: confirming the server (Step 4), the rolled-back dry-run, approval before applying, and showing the delete set before a reset.
+
 ## Instructions
 
 ### Workflow Checklist
@@ -67,7 +86,7 @@ A machine often has several servers for one engine (a native Postgres plus a Doc
 
 For every datastore, before any migration or seed:
 
-1. List listeners on its port (`lsof -nP -iTCP:<port> -sTCP:LISTEN` on macOS, `ss -ltnp 'sport = :<port>'` on Linux) and the containers publishing it (`docker ps`). Identify each process by name only (`ps -o comm= -p <pid>`): a full command line can carry a DSN, password or `--requirepass` value, and it would already be in the transcript before anything could be redacted. If the arguments are truly needed, redact inside the same command, for example `ps -o args= -p <pid> | sed -E 's/(password|requirepass)[= ]+[^ ]+/\1=***/Ig; s#(://[^:/]+:)[^@]+@#\1***@#g'`. Commands assume a POSIX shell and avoid in-place `sed -i`.
+1. Run `scripts/listeners.sh <port>` to list the listeners on its port and the containers publishing it. It names each process only (as `ps -o comm=` would), because a full command line can carry a DSN, password or `--requirepass` value, and it would already be in the transcript before anything could be redacted. If the arguments are truly needed, redact inside the same command, for example `ps -o args= -p <pid> | sed -E 's/(password|requirepass)[= ]+[^ ]+/\1=***/Ig; s#(://[^:/]+:)[^@]+@#\1***@#g'`. Commands assume a POSIX shell and avoid in-place `sed -i`.
 2. List the databases on each candidate, and whether the expected one exists and has tables.
 3. If there are several candidates, or the compose DB differs from what answers on the port, ask which to target. Describe each (for example "native Postgres 18 on 127.0.0.1:5432, app DB with 65 tables" versus "Docker container, empty DB") and recommend the one the app connects to.
 4. Connect with explicit host, port, user and database (full URL or `docker exec`), never relying on `localhost` or a `.env`. Never read the password from a file: ask the user, or use the `PGPASSWORD` or connection URL already in their environment. The agent's shell does not inherit variables the user exported elsewhere, so offer the `! <command>` prefix if a prompt is needed.
@@ -78,7 +97,7 @@ Compare the repo's migration folder with the target's migration table. If migrat
 
 Every seeded value must satisfy each rule the system enforces and survive each transform between a user's input and the stored value. Before choosing any value, read these layers for every entity the touched paths read or write:
 
-1. **Database.** From the live catalog of the chosen target (the repo's migrations can differ): types and lengths, NOT NULL, defaults (including ones referencing records that may not exist), CHECK constraints, unique and partial-unique indexes, enums, foreign keys, triggers, generated columns, collations, and partitioning (a value may need to fall in an existing partition).
+1. **Database.** From the live catalog of the chosen target (the repo's migrations can differ), using `scripts/pg_rules.sql` on Postgres: types and lengths, NOT NULL, defaults (including ones referencing records that may not exist), CHECK constraints, unique and partial-unique indexes, enums, foreign keys, triggers, generated columns, collations, partitioning (a value may need to fall in an existing partition), and row-level security policies.
 2. **Code that writes the entity.** DTOs and validators, regexes and length limits, normalizers (`trim`, case, stripping hyphens, slugging, unit or timezone conversion), uniqueness checks, allowed state transitions, tenant scoping.
 3. **Code that reads the entity.** How an identifier is looked up (exact, case-insensitive, normalized) and every read filter: tenant, soft-delete flags, status, active or expiry windows, paging that could hide a record.
 4. **Layers in front of the API.** UI input handlers, masks, `maxLength` and `pattern` attributes, SDKs that rewrite values. Search the UI repo, if available.
@@ -106,12 +125,13 @@ Run seeded values through plain-function validators or schemas (a throwaway scri
    - Use fixed, recognizable ids with a PR-specific prefix (if the data rules allow one; otherwise another reliable marker) and the engine's insert-if-absent form (see Engine notes).
    - The transaction comes from the wrapper at run time, not the file.
    - Idempotent is not self-restoring: an existing row that testing mutated stays as it is. Say so in a comment atop the seed file and point to the Step 8 reset.
+   - Run `scripts/seed_check.py lint` on each seed file and `lint --cleanup` on each cleanup file, and fix every error before the dry-run. If the user supplied the file, stop and ask instead of editing it.
 3. Before running anything against a target, verify it is local (`localhost`, `127.0.0.1` or a local container) and is the server chosen in Step 4. Never run seed or cleanup SQL, even a dry-run, against a remote database.
 4. Dry-run the seed and then the cleanup in one rolled-back stream per datastore: seed, the visibility read queries from Step 5, cleanup, then a check that no seeded rows remain, including in the tables that triggers on the seeded tables write to (history and audit rows), using the trigger list from the persistence check below. Running the cleanup against real rows matters, because on an empty database it deletes 0 rows and proves only that it parses.
    - A dry-run does execute the writes; the rollback discards them, so nothing persists. It does not undo consumed sequence values (expect gaps in serial ids), brief locks or table bloat. It catches foreign keys, enum values and defaults that reference missing records.
-   - Repeat until it passes, then confirm nothing persisted: take per-table row counts before the dry-run and compare them from a fresh session afterward, for every table the seed touches and every table a trigger on them writes to (list triggers from the catalog and read their functions). To count a targeted set, use keys taken from the seed file, not a prefix: `LIKE` fails on uuid and integer keys.
+   - Repeat until it passes, then confirm nothing persisted: save `scripts/pg_rowcounts.sql` output before the dry-run and diff it with a run from a fresh session afterward, for every table the seed touches and every table a trigger on them writes to (`scripts/pg_dependents.sql` lists the triggers and their likely targets; read each function). To count a targeted set, use keys taken from the seed file, not a prefix: `LIKE` fails on uuid and integer keys.
    - Engines with no rollback (Redis, DynamoDB, standalone Mongo, non-InnoDB MySQL tables) cannot be dry-run. Print what would be written and get approval, skip the rolled-back stream and the persistence check above, and still run the insert-count check in item 5 after the apply.
-5. Check the insert counts. An insert-if-absent form skips a row that collides on any unique key, such as a serial or name, without an error. Compare each statement's reported row count with the number of rows the file defines, and investigate any shortfall before treating the coverage table as true.
+5. Check the insert counts. An insert-if-absent form skips a row that collides on any unique key, such as a serial or name, without an error. Save the psql output and run `scripts/seed_check.py counts <seed file> <output>`, which compares each statement's reported row count with the rows the file defines. Investigate any shortfall before treating the coverage table as true.
 6. Show the user the data-rules table, coverage table, record counts per table per datastore and the file paths (including the test file for a query), and wait for approval. Seeded data can collide with data they already have.
 7. If a datastore is down, give the user the repo's command to start it instead of guessing. A missing runtime (no Docker) is the user's to install.
 8. Apply in dependency order (the datastore whose data others reference first), without printing passwords, then verify with count queries on the seeded ids, and repeat the per-table row-count check (item 4) and the insert-count check (item 5).
@@ -120,7 +140,7 @@ Run seeded values through plain-function validators or schemas (a throwaway scri
 
 A reset is cleanup plus reseed, because testing mutates seeded records: dry-run cleanup then seed in one stream (the Engine notes stream), apply, and verify the main scenario's starting state.
 
-- Find dependents through the engine's relationship metadata (for example foreign keys), not a hand-written table list, because tests create records in tables the seed never touched (requests, histories, audit rows). Start the walk only from seeded ids or the marker. Also include rows written by triggers on the seeded tables: reuse the trigger list from Step 7 and follow where those functions write, because a history or audit table keyed by id has no foreign key back and the walk cannot see it.
+- Find dependents through the engine's relationship metadata (on Postgres, `scripts/pg_dependents.sql` with the seeded tables), not a hand-written table list, because tests create records in tables the seed never touched (requests, histories, audit rows). Start the walk only from seeded ids or the marker. Also include rows written by triggers on the seeded tables: reuse the trigger list from Step 7 and follow where those functions write, because a history or audit table keyed by id has no foreign key back and the walk cannot see it.
 - Where only a non-key identifier changed (a serial, a name), `UPDATE` it back instead of deleting; never update a primary key. For shared inventory (pooled ports or numbers), clear the assignment instead of deleting the row.
 - Before deleting, show the delete set. Where the engine supports it, run the cleanup inside the Engine notes dry-run wrapper (so deferred foreign keys are checked too) and report the rows each statement deleted; otherwise use the engine's dry-run from the Engine notes. Plain `SELECT count(*)` per table is not enough when `ON DELETE CASCADE` or triggers exist.
 - Flag every table the seed never touched and every row not reachable from a seeded id or marker (the user's own testing, or a shared parent a cascade would reach).
@@ -147,7 +167,7 @@ The workflow is engine-neutral. For an unlisted engine, apply the same ideas (ta
 - Apply with `BEGIN;`, the seed alone, `COMMIT;`; only a reset also applies the cleanup. Always use `-v ON_ERROR_STOP=1`.
 - Insert if absent: `INSERT ... ON CONFLICT DO NOTHING`. It skips a collision on any unique index, so check the row counts.
 - A `DO` block prints no per-statement counts: `RAISE NOTICE` the `ROW_COUNT` (from `GET DIAGNOSTICS`) after each `DELETE`, or use `DELETE ... RETURNING`.
-- Dependents for cleanup: foreign keys in `pg_constraint`, discovered in a `DO` block. Read enum values, defaults, partitions and CHECK constraints (`pg_get_constraintdef`) from the catalog.
+- Dependents for cleanup: `scripts/pg_dependents.sql` gives the tables and ON DELETE actions; the cleanup then deletes rows reachable from the seeded ids, children first, in a `DO` block or plain statements. Data rules come from `scripts/pg_rules.sql`.
 
 **Other engines:** follow the same ideas above, say which guarantee you could not provide, and for an engine without rollback print what would be written and get approval.
 
