@@ -38,12 +38,16 @@ SELECT c.conrelid::regclass AS "table", c.conname AS name,
        CASE WHEN c.condeferred THEN 'deferred' WHEN c.condeferrable THEN 'deferrable' END AS deferral
 FROM t JOIN pg_constraint c ON c.conrelid = t.rel
 UNION ALL
-SELECT a.attrelid::regclass, ty.typname || ' on ' || a.attname, 'domain',
-       concat_ws(' ', CASE WHEN ty.typnotnull THEN 'NOT NULL' END, pg_get_constraintdef(c.oid)), NULL
+SELECT a.attrelid::regclass, ty.typname || ' on ' || a.attname, 'domain', d.def, NULL
 FROM t
 JOIN pg_attribute a ON a.attrelid = t.rel AND a.attnum > 0 AND NOT a.attisdropped
 JOIN pg_type ty ON ty.oid = a.atttypid AND ty.typtype = 'd'
-LEFT JOIN pg_constraint c ON c.contypid = ty.oid
+CROSS JOIN LATERAL (
+  -- PostgreSQL 17+ also stores a domain's NOT NULL as a constraint row; older versions only set typnotnull.
+  SELECT pg_get_constraintdef(c.oid) AS def FROM pg_constraint c WHERE c.contypid = ty.oid
+  UNION
+  SELECT 'NOT NULL' WHERE ty.typnotnull
+) d
 ORDER BY 1, 3, 2;
 
 \echo '== indexes (unique and partial-unique indexes make insert-if-absent skip rows)'

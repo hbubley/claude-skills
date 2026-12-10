@@ -39,9 +39,10 @@ links AS (
   SELECT r.rel, 0 AS depth, NULL::oid AS parent, NULL::name AS conname, NULL::oid AS conoid,
          NULL::"char" AS confdeltype, NULL::bool AS condeferrable
   FROM roots r
-  UNION
-  SELECT DISTINCT ON (rel, conoid) rel, depth, parent, conname, conoid, confdeltype, condeferrable
-  FROM walk ORDER BY rel, conoid, depth
+  UNION ALL
+  -- Parenthesized so the ORDER BY picks each link's shortest path, not the order of the union.
+  (SELECT DISTINCT ON (rel, conoid) rel, depth, parent, conname, conoid, confdeltype, condeferrable
+   FROM walk ORDER BY rel, conoid, depth)
 )
 SELECT l.depth,
        l.rel::regclass AS "table",
